@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT))
 
 from src import dedupe, emailer, scoring              # noqa: E402
 from src.sources import fb_groups, fb_marketplace, madlan, yad2  # noqa: E402
+from tools import setup_wizard                         # noqa: E402
 
 SOURCE_FNS = {
     "yad2": yad2.fetch,
@@ -75,6 +76,24 @@ def main(prime=False, only=None):
 
     only: restrict to these source names (e.g. {"yad2"} for the launchd job).
     """
+    # First-run gate: make the bot personal to this user before it ever scans.
+    if not setup_wizard.is_configured():
+        if sys.stdin.isatty():
+            # Interactive terminal: walk them through email + areas, then prime
+            # so the very first scheduled email isn't a flood of existing ads.
+            rc = setup_wizard.run()
+            if rc != 0 or not setup_wizard.is_configured():
+                return rc or 1
+            print("\nPriming: recording today's listings as 'seen' (no email)…")
+            prime = True
+        else:
+            # Non-interactive (e.g. the launchd job) can't prompt — refuse to
+            # run rather than scan with placeholder settings / no credentials.
+            print("[setup] Not configured yet. Run interactively once:\n"
+                  "        .venv/bin/python -m src.main\n"
+                  "  (it will ask for your email + areas, then prime).")
+            return 1
+
     load_dotenv(ROOT / ".env")
     cfg = load_config()
 

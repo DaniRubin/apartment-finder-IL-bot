@@ -22,16 +22,41 @@ don't need to understand any of the commands below. Just open this project
 folder in Claude Code and paste this one message:
 
 > **Set up apartment-finder-il-bot on my Mac so it scans Yad2, Madlan and
-> Facebook 3 times a day and emails me the new apartments. Walk me through
-> giving you my Gmail app password and the apartment filters I want (rooms,
-> price, and which neighborhoods), then install the scheduler, log me into
-> Facebook, prime it so I don't get flooded, and confirm it's running.**
+> Facebook 3 times a day and emails me the new apartments. Run `./install.sh`,
+> then run the setup wizard with me (it asks for my sending Gmail + app
+> password, who should receive the alerts, my rooms/price, and which
+> neighborhoods I want), log me into Facebook, and confirm the schedule is
+> running.**
 
-Claude Code will run `./install.sh`, help you fill in `.env` and
-`config.yaml`, open the Facebook login window, prime the database, and verify
-the schedule — asking you for anything it needs along the way.
+Claude Code will run `./install.sh`, then the **setup wizard** interviews you
+for everything — the sender Gmail, the recipients, your filters, and your
+areas — writes your personal `.env` + `config.yaml`, and primes the database
+so your first email isn't a flood. Everything below is that same process done
+by hand.
 
-Everything below is the same process done by hand.
+### First run asks you everything (per person)
+
+The **very first time** the bot runs it launches an interactive **setup
+wizard** that asks you, in plain language:
+
+1. **The Gmail it sends alerts FROM** + its App Password.
+2. **Who receives the alerts** (one or more addresses).
+3. **Rooms & price range.**
+4. **Which neighborhoods** you want — just type their names in Hebrew. The
+   wizard looks each one up on OpenStreetMap and builds your map search area +
+   street lists automatically.
+
+It then writes *your* `.env` and `config.yaml` and primes the database. So the
+setup is **personal to each person** — everyone who clones this gets their own
+areas and their own alerts. To change anything later, re-run the wizard:
+
+```bash
+.venv/bin/python -m tools.setup_wizard
+```
+
+> **Who sends the email?** Alerts are sent **from the Gmail account you enter
+> in the wizard** (`GMAIL_USER`), using that account's App Password. The
+> recipients can be any addresses — they don't have to be that Gmail.
 
 ---
 
@@ -68,34 +93,28 @@ cd ~/Desktop/Dani/Projects/apartment-finder   # ...or wherever you put this fold
 This sets everything up and installs the schedule that scans **3×/day at
 08:00, 14:00, and 20:00**.
 
-### 2. Add your Gmail (the `.env` file)
+### 2. Run it once — the wizard asks you everything
 
-A file called `.env` was created for you. Open it (in TextEdit or any editor)
-and fill in your Gmail and the App Password from above:
-
-```
-GMAIL_USER=you@gmail.com
-GMAIL_APP_PASSWORD=abcdefghijklmnop
+```bash
+.venv/bin/python -m src.main
 ```
 
-> 🔒 `.env` holds your password and is **never** shared or put on GitHub (it's
-> in `.gitignore`). Keep it on your own computer.
+The first time, this launches the **setup wizard**. Answer its questions
+(sender Gmail + App Password, who gets the alerts, rooms/price, and your
+neighborhoods by name). It writes your `.env` + `config.yaml`, then
+automatically primes the database so your first scheduled email contains only
+*genuinely new* listings — not a flood of everything already on the market.
 
-### 3. Say what you're looking for (the `config.yaml` file)
+> 🔒 Your `.env` (with the password) stays on your computer only — it's
+> gitignored and never uploaded.
 
-Open `config.yaml` and set:
+To change your settings later, re-run the wizard any time:
 
-- `rooms_min` / `rooms_max` — number of rooms (e.g. `2.5` to `4`).
-- `price_min` / `price_max` — monthly rent in ₪.
-- `email_to` — the email address(es) that should get the alerts.
-- `polygon` + `facebook_areas` — the search area. It comes **pre-filled** for
-  four Ramat Gan / Givatayim / Tel Aviv neighborhoods (שכונת הראשונים, שכונת
-  החרוזים, נחלת יצחק, הבורסה). To search a different area, see
-  [Changing the area](#changing-the-area).
+```bash
+.venv/bin/python -m tools.setup_wizard
+```
 
-Everything in `config.yaml` has comments explaining it.
-
-### 4. Turn on Facebook (optional but recommended)
+### 3. Turn on Facebook (optional but recommended)
 
 Facebook needs you to log in once, in a real browser window:
 
@@ -110,25 +129,11 @@ do this again for a long time. Your login stays **only on your Mac**.
 Facebook **groups** are on by default; **Marketplace** is off by default. Flip
 them under `sources:` in `config.yaml`.
 
-### 5. Test it once
+### 4. That's it
 
-```bash
-.venv/bin/python -m src.main
-```
-
-You should see it check each source and, if anything matches, email you.
-
-### 6. Prime it (do this once!)
-
-The very first real scan would otherwise email you **every** apartment on the
-market right now. Run this once to mark today's listings as "already seen"
-without sending mail — so from now on you only get **genuinely new** ones:
-
-```bash
-.venv/bin/python -m src.main --prime
-```
-
-Done. It will now email you new matches 3× a day automatically.
+The wizard already primed the database and the schedule is installed, so
+you'll start getting emails with **new** matches 3× a day automatically. To
+run a scan right now by hand: `./scan.sh`.
 
 ---
 
