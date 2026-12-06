@@ -1,0 +1,199 @@
+# ─────────────────────────────────────────────────────────────
+# Apartment search definition — edit this to match what you want.
+# ─────────────────────────────────────────────────────────────
+
+# Rooms (inclusive). Yad2 uses half-rooms, e.g. 2.5, 3, 3.5.
+rooms_min: 2.5
+rooms_max: 4
+
+# Monthly rent in ILS (inclusive).
+price_min: 4000
+price_max: 8500
+
+# Yad2 search area as a polygon of [lat, lng] corners (used ONLY by Yad2, which
+# has real coordinates). This hull covers all four target neighborhoods:
+# שכונת הראשונים, שכונת החרוזים, נחלת יצחק, and הבורסה. Regenerate with
+# tools/regen_streets.py (it prints an updated hull), or draw your own by
+# right-clicking points on Google Maps.
+polygon:
+  - [32.069935, 34.802175]
+  - [32.072382, 34.794718]
+  - [32.072633, 34.794009]
+  - [32.073560, 34.793914]
+  - [32.073918, 34.793895]
+  - [32.075041, 34.793888]
+  - [32.075624, 34.794110]
+  - [32.093159, 34.801880]
+  - [32.093629, 34.802270]
+  - [32.093662, 34.802347]
+  - [32.091046, 34.809427]
+  - [32.089823, 34.809857]
+  - [32.082282, 34.808417]
+  - [32.081470, 34.808254]
+  - [32.079951, 34.807893]
+  - [32.070429, 34.802595]
+
+# Which sources to poll. Flip to false to disable one.
+# Facebook is best-effort / against FB ToS — see README. Start with Yad2.
+sources:
+  yad2: true
+  madlan: true
+  facebook_marketplace: false
+  facebook_groups: true
+
+# Madlan rentals search URL (only used if madlan: true). Defaults to Ramat Gan.
+# Open the city rentals page on madlan.co.il, apply price/rooms, copy the URL.
+# Scoped by city only — price/rooms/polygon are enforced client-side like Yad2.
+# NOTE: Madlan is behind Cloudflare + PerimeterX, so this source drives a REAL
+# Chrome window (not headless) against a persistent profile (madlan_profile/).
+# The first run may need you to clear a one-time browser challenge.
+madlan_url: https://www.madlan.co.il/for-rent/%D7%A8%D7%9E%D7%AA-%D7%92%D7%9F-%D7%99%D7%A9%D7%A8%D7%90%D7%9C
+
+# Facebook rental group URLs to scan (only used if facebook_groups: true).
+facebook_groups:
+  - https://www.facebook.com/groups/1870209196564360
+  - https://www.facebook.com/groups/1424244737803677
+  - https://www.facebook.com/groups/217104751714616/
+  - https://www.facebook.com/groups/192850633573/
+  - https://www.facebook.com/groups/1013405926610334/
+  - https://www.facebook.com/groups/170304031901994/
+  - https://www.facebook.com/groups/1774413905909921/
+  - https://www.facebook.com/groups/1456553661265604/
+  - https://www.facebook.com/groups/1386194455009158/
+  - https://www.facebook.com/groups/2160088270869724/
+  - https://www.facebook.com/groups/618612590371717/
+  - https://www.facebook.com/groups/thebestinisrael/
+  - https://www.facebook.com/groups/895215257226969/
+  - https://www.facebook.com/groups/692882024975122/
+  - https://www.facebook.com/groups/579811439053337/
+
+# Facebook Marketplace search URL (only used if facebook_marketplace: true).
+# Open Marketplace, apply your rent filters + location, copy the URL here.
+facebook_marketplace_url: https://www.facebook.com/marketplace/112604772085346/search?minPrice=5000&maxPrice=8500&query=%D7%93%D7%99%D7%A8%D7%94%20%D7%9C%D7%94%D7%A9%D7%9B%D7%A8%D7%94&exact=false
+
+# ── Facebook geo-matching ───────────────────────────────────────────────────
+# FB posts have NO coordinates, so the [lat,lng] polygon can't apply to them.
+# Instead we keep a post only if its text names one of the target neighborhoods
+# below (by any alias) OR a street inside one. Streets were generated from
+# OpenStreetMap by tools/regen_streets.py — edit freely (add nicknames/spellings
+# people actually type, remove noisy ones). Matching is Hebrew-aware (handles
+# the ב/ל/ה/מ/ו/ש/כ prefixes and the geresh in names like תרע"ד) and
+# word-bounded so short names don't collide inside longer ones.
+#
+# NOTE: these areas span Ramat Gan, Givatayim AND Tel Aviv (נחלת יצחק is
+# officially Tel Aviv; הבורסה straddles the RG/TA line). A post that names a
+# target area/street is treated as in-area even if it also mentions Tel Aviv.
+# Set facebook_street_filter: false to disable this and get everything.
+facebook_street_filter: true
+# How deeply to scan each group. We scroll the (virtualized) feed and harvest
+# posts incrementally until we've collected at least this many distinct posts,
+# the feed stops growing, or facebook_max_scrolls is reached.
+facebook_min_posts_per_group: 30
+facebook_max_scrolls: 40
+# Pause between groups (ms) so a multi-group scan doesn't look like a bot and
+# trip Facebook's automation defenses (which silently invalidate the session).
+facebook_group_pause_ms: 5000
+facebook_areas:
+  הראשונים:
+    aliases: [הראשונים, שכונת הראשונים, שיכון הראשונים]
+    streets:
+      - ארלוזורוב
+      - בועז
+      - דב פרידמן
+      - החיצון
+      - המעיין
+      - המתמיד
+      - הראשונים
+      - זאב ז'בוטינסקי
+      - יהודה
+      - יורם טהרלב
+      - יכין
+      - לאן
+      - מנחם בגין
+      - מצפה
+      - עיר גנים
+      - צבי
+      - שמחה
+      - שפירא
+      - 'תרע"ד'
+      - 'תרפ"ב'
+      - 'תש"י'
+  חרוזים:
+    aliases: [חרוזים, שכונת החרוזים, נווה חרוזים]
+    streets:
+      - אבא הלל סילבר
+      - אביגיל
+      - איתמר
+      - אנה פרנק
+      - אסף
+      - ביאליק
+      - ברוריה
+      - המלאכה
+      - הרב שלמה גורן
+      - חביבה רייק
+      - ידע עם
+      - יהודית
+      - יואב
+      - מנחם בגין
+      - רוקח
+      - רות
+      - רחובות הנהר
+  נחלת יצחק:
+    aliases: [נחלת יצחק, נחלת יצחק תל אביב]
+    streets:
+      - בן שמן
+      - ברוריה
+      - גבעת התחמושת
+      - גינוסר
+      - גלוסקא
+      - 'הל"ה'
+      - השלום
+      - זימן
+      - חיי אדם
+      - חפץ חיים
+      - טירת צבי
+      - יגאל אלון
+      - ילקוט הרועים
+      - יקנעם
+      - מוזס
+      - מורשת יהדות ליטא
+      - מנורת המאור
+      - משה דיין
+      - נהלל
+      - נחלת יצחק
+      - עין זיתים
+      - עליית הנוער
+      - עמק ברכה
+      - ערבי נחל
+      - פאת השולחן
+      - פרחי אביב
+      - פרי מגדים
+      - שביל החלב
+      - תוצרת הארץ
+  הבורסה:
+    aliases: [הבורסה, בורסה, אזור הבורסה]
+    streets:
+      - אבא הלל
+      - אבא הלל סילבר
+      - אהליהב
+      - ביאליק
+      - בצלאל
+      - האחים בז'רנו
+      - הבונים
+      - החילזון
+      - היוזמה
+      - היצירה
+      - הרי הגלעד
+      - הרקון
+      - 'התע"ש'
+      - זאב ז'בוטינסקי
+      - זיסמן שלום
+      - יצחק מודעי
+      - מנחם בגין
+      - שוהם
+      - תובל
+
+# Where to email new listings. Accepts a YAML list OR a comma-separated string.
+# Put the address(es) that should receive the digest here.
+email_to:
+  - you@example.com

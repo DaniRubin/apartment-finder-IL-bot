@@ -1,0 +1,19 @@
+# Secrets & credentials — NEVER commit these
+.env
+
+# Local state / browser login profiles (contain your logged-in sessions)
+seen.sqlite
+fb_state.json
+madlan_profile/
+fb_profile/
+
+# Generated output / caches
+ranked_apartments.json
+ranked_apartments.xlsx
+tools/.markers_cache.json
+
+# Python / logs
+.venv/
+__pycache__/
+*.pyc
+run.log

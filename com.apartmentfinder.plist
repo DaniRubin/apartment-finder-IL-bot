@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.apartmentfinder</string>
+
+  <!-- Run the venv python against the orchestrator. install.sh fills the
+       absolute path to the venv python when you set this up. Scans ALL
+       sources enabled in config.yaml (Yad2 + Madlan + Facebook). This agent
+       runs inside your logged-in Mac session, so it can drive the browser
+       the Madlan/Facebook sources need — keep the Mac awake & logged in. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>__VENV_PYTHON__</string>
+    <string>-m</string>
+    <string>src.main</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>__PROJECT_DIR__</string>
+
+  <!-- Scan 3x/day at fixed times. launchd runs a missed slot when the Mac
+       next wakes, so a sleeping laptop just picks up the next wake. -->
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Hour</key><integer>8</integer><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Hour</key><integer>14</integer><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Hour</key><integer>20</integer><key>Minute</key><integer>0</integer></dict>
+  </array>
+
+  <!-- Logs go to ~/Library/Logs, NOT the project dir: ~/Desktop is TCC-
+       sandboxed, so a launchd agent can't write a log there (exit 78). -->
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/apartmentfinder.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/apartmentfinder.log</string>
+</dict>
+</plist>
